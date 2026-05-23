@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+    <title>AI Chatbot</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+
+        <h2>🤖 AI Chatbot</h2>
+
+        <button class="new-chat">+ New Chat</button>
+
+        <div class="recent">
+
+            <p>What is AI?</p>
+            <p>Cloud Computing</p>
+            <p>Python</p>
+            <p>HTML</p>
+
+        </div>
+
+    </div>
+
+    <!-- Chat Area -->
+    <div class="chat-section">
+
+        <div id="chat-box">
+
+            <div class="bot-message">
+                Hi 👋 How can I help you?
+            </div>
+
+        </div>
+
+        <div class="input-area">
+
+            <input type="text"
+                   id="message"
+                   placeholder="Type your message...">
+
+            <button onclick="sendMessage()">➤</button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+async function sendMessage() {
+
+    let message = document.getElementById("message").value;
+
+    if(message === "") return;
+
+    let chatBox = document.getElementById("chat-box");
+
+    // User Message
+    chatBox.innerHTML += `
+        <div class="user-message">
+            ${message}
+        </div>
+    `;
+
+    // Send to Flask
+    let response = await fetch("/chat", {
+
+        method: "POST",
+
+        headers: {
+            "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify({
+            message: message
+        })
+
+    });
+
+    let data = await response.json();
+
+    // Bot Reply
+    chatBox.innerHTML += `
+        <div class="bot-message">
+            ${data.reply}
+        </div>
+    `;
+
+    document.getElementById("message").value = "";
+
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+</script>
+
+</body>
+</html>
